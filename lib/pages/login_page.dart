@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'main_page.dart';
 
+// Daftar akun yang boleh masuk. NIM menjadi kuncinya.
+const Map<String, Map<String, String>> _daftarAkun = {
+  '250215009': {'nama': 'Danang Tryatno', 'password': 'danang123'},
+  '250215010': {'nama': 'Andi pratama', 'password': 'andi123'},
+};
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -9,20 +15,45 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _namaController = TextEditingController();
   final _nimController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _sembunyikanPassword = true;
+
+  @override
+  void dispose() {
+    _nimController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _tampilkanPesan(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
+  }
 
   void _masuk() {
-    if (_namaController.text.isEmpty || _nimController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Silakan masukkan Nama dan NIM terlebih dahulu.')),
-      );
+    final nim = _nimController.text.trim();
+    final password = _passwordController.text;
+
+    // 1. Cek apakah kolom sudah diisi
+    if (nim.isEmpty || password.isEmpty) {
+      _tampilkanPesan('Silakan masukkan NIM dan password terlebih dahulu.');
       return;
     }
+
+    // 2. Cari akun berdasarkan NIM, lalu cocokkan password
+    final akun = _daftarAkun[nim];
+    if (akun == null || akun['password'] != password) {
+      _tampilkanPesan('Login gagal. NIM atau password salah.');
+      return;
+    }
+
+    // 3. Login berhasil
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => MainPage(namaUser: _namaController.text, nimUser: _nimController.text),
+        builder: (context) => MainPage(namaUser: akun['nama']!, nimUser: nim),
       ),
     );
   }
@@ -52,21 +83,32 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 32),
               TextField(
-                controller: _namaController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Lengkap',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.person_outline),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
                 controller: _nimController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   labelText: 'NIM',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.badge_outlined),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwordController,
+                obscureText: _sembunyikanPassword,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _sembunyikanPassword ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _sembunyikanPassword = !_sembunyikanPassword;
+                      });
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 24),

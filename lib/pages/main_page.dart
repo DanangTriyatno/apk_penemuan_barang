@@ -24,7 +24,7 @@ class _MainPageState extends State<MainPage> {
       lokasi: 'Gedung F Ruang 302',
       deskripsi: 'Tertinggal di meja barisan depan.',
       kontak: '081234567890',
-      pelapor: 'Budi',
+      pelapor: 'Danang',
     ),
     ItemLaporan(
       namaBarang: 'KTM Mahasiswa',
